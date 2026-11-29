@@ -1,9 +1,355 @@
 <!DOCTYPE html>
-<html>
-<head><title>Lost</title></head>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room 404 · Page not found</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050404;color:#e6dfd0;font-family:Georgia,"Times New Roman",serif;overflow:hidden;touch-action:none}
+button{font-family:inherit}
+:focus-visible{outline:2px solid #9dff7a;outline-offset:3px}
+#bar{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;gap:14px;align-items:center;padding:10px 14px;font-size:14px;background:rgba(0,0,0,.7)}
+#bar a,#mute{color:#f1e6d6;border:1px solid #f1e6d6;padding:4px 12px;text-decoration:none;border-radius:3px;background:none;font-size:14px}
+#mute{display:none;margin-left:auto;cursor:pointer}
+#scene{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 100%,#1a1214,#070506 70%)}
+#door{position:absolute;left:5%;bottom:6vh;width:min(34vw,220px);height:58vh;background:#2a1a12;border:6px solid #1a100b;border-radius:4px 4px 0 0;cursor:pointer;padding:0;color:#f1e6d6}
+#door .plate{position:absolute;top:10%;left:50%;transform:translateX(-50%);width:84%;background:#b9a77a;color:#1b1208;text-align:center;padding:6px 4px;font-size:13px;border-radius:2px}
+#door .plate b{display:block;font-size:17px;letter-spacing:2px}
+#door .plate span{display:block;font-size:11px;word-break:break-all;margin-top:3px}
+#door .knob{position:absolute;right:12%;top:55%;width:12px;height:12px;border-radius:50%;background:#c9a24a}
+#clerk{position:absolute;right:6%;bottom:6vh;height:62vh}
+#clerk img{height:100%;width:auto;display:block}
+#face{position:absolute;z-index:15;aspect-ratio:1;background:url(/clerk.png) 50% 6%/cover no-repeat;transform:translate(-50%,-50%);opacity:0;pointer-events:none;transition:opacity .15s}
+#key{position:absolute;right:30%;bottom:5vh;width:44px;height:24px;background:none;border:0;padding:0;cursor:pointer}
+#key svg{width:100%;height:100%;display:block}
+#dark{position:absolute;inset:0;z-index:20;pointer-events:none;background:#000}
+#pulse{position:absolute;inset:0;z-index:30;pointer-events:none;box-shadow:inset 0 0 130px 40px rgba(120,0,0,0);transition:box-shadow .2s}
+#cap{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px 16px;text-align:center;font-size:17px;background:rgba(0,0,0,.7);min-height:48px}
+.screen{position:fixed;inset:0;z-index:50;background:#050404;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px 20px;text-align:center;overflow:auto}
+.screen h1{font-size:clamp(34px,9vw,64px);margin:0;letter-spacing:3px;color:#f1e6d6}
+.screen p{max-width:34em;margin:0;line-height:1.5;font-size:18px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.screen button,.btn{background:#f1e6d6;color:#12090c;border:0;padding:12px 20px;font-size:17px;border-radius:3px;cursor:pointer;text-decoration:none;display:inline-block}
+.screen button.alt,.btn.alt{background:none;color:#f1e6d6;border:1px solid #f1e6d6}
+#lobby{display:none;position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 0%,#241418,#060405 75%);overflow:auto;padding:70px 16px 28px;touch-action:pan-y}
+#reg{max-width:34em;margin:0 auto;background:#e8dcc0;color:#1b1208;padding:22px;border-radius:3px;font-family:"Segoe Print","Bradley Hand","Noteworthy",cursive,Georgia;line-height:1.7;font-size:18px}
+#reg h2{margin:0 0 6px;font-size:22px}
+#reg ul{margin:8px 0;padding-left:20px;word-break:break-all}
+#reg .note{font-style:italic}
+#lobby .plain{max-width:34em;margin:16px auto 0;font-size:18px;line-height:1.5;text-align:center;font-family:Georgia,serif}
+#lobby .row{margin-top:16px}
+@media (prefers-reduced-motion:reduce){#pulse{transition:none}#face{transition:opacity .6s}}
+</style>
+</head>
 <body>
-  <h1>You are lost.</h1>
-  <p>This page does not exist.</p>
-  <a href="/">Go home</a>
+
+<div id="bar">
+  <span>404 · Page not found</span>
+  <a href="/">Home</a>
+  <button id="mute" type="button" aria-pressed="false">Mute sound</button>
+</div>
+
+<noscript>
+  <div class="screen"><h1>404</h1><p>This page does not exist on this site.</p><p><a href="/" style="color:#f1e6d6">Go home</a></p></div>
+</noscript>
+
+<div id="scene">
+  <button id="door" type="button" aria-label="Locked door, room 404">
+    <span class="plate"><b>ROOM 404</b><span id="addr"></span></span>
+    <span class="knob"></span>
+  </button>
+  <div id="clerk" aria-hidden="true"><img src="/clerk.png" alt=""></div>
+  <div id="face" aria-hidden="true"></div>
+  <button id="key" type="button" aria-label="Old key">
+    <svg viewBox="0 0 44 24" xmlns="http://www.w3.org/2000/svg"><circle cx="9" cy="12" r="7" fill="none" stroke="#c9a24a" stroke-width="3"/><path d="M16 12 H40 M32 12 V19 M38 12 V17" stroke="#c9a24a" stroke-width="3" fill="none"/></svg>
+  </button>
+</div>
+<div id="dark"></div>
+<div id="pulse"></div>
+<div id="cap" role="status" aria-live="polite"></div>
+
+<div id="start" class="screen">
+  <h1>404</h1>
+  <p>This page does not exist. The address you typed is not on this site.</p>
+  <p>You can go home now, or walk in. Inside it is dark and you hold a torch. Move it with the mouse, your finger, or the arrow keys.</p>
+  <p style="font-size:15px">Warning: one sudden scare, a flickering light, and sound.</p>
+  <div class="row">
+    <button id="goSound" type="button">Enter with sound</button>
+    <button id="goSilent" type="button" class="alt">Enter silent</button>
+  </div>
+  <label style="font-size:16px"><input type="checkbox" id="big"> Bigger light</label>
+  <p style="font-size:16px"><a href="/" style="color:#f1e6d6">Go home instead</a></p>
+</div>
+
+<div id="lobby">
+  <div id="reg">
+    <h2>Guest register</h2>
+    <ul id="lines"></ul>
+    <p class="note" id="note"></p>
+    <p>Checkout: not recorded.</p>
+  </div>
+  <p class="plain">This page does not exist on this site. The way out is below.</p>
+  <div class="row">
+    <a id="checkout" class="btn" href="/">Check out (go home)</a>
+    <a id="up" class="btn alt" href="/" style="display:none"></a>
+    <button id="again" class="btn alt" type="button">Walk in again</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var $ = function(id){return document.getElementById(id);};
+  var dark=$('dark'), door=$('door'), key=$('key'), clerk=$('clerk'), face=$('face'), cap=$('cap'), pulseEl=$('pulse'), muteBtn=$('mute');
+
+  var addr='';
+  try{ addr = decodeURIComponent(location.pathname + location.search); }catch(e){ addr = location.pathname; }
+  if(addr.length > 60) addr = addr.slice(0,57) + '...';
+  $('addr').textContent = addr;
+
+  var started=false, big=false, tx=0, ty=0, lx=0, ly=0, flick=1, lvl=1;
+  var hasKey=false, chase=false, armed=false, scared=false, busy=false, unlocked=false, lobbyOn=false;
+  var stepOn=false, stepN=0, run=0, stepT=null, creakT=null, backT=null;
+
+  function say(t){ cap.textContent = t; }
+  function baseR(){ return Math.max(100, Math.min(220, Math.min(innerWidth, innerHeight)*0.24)) * (big?1.5:1); }
+  function clamp(){ tx=Math.max(0,Math.min(innerWidth,tx)); ty=Math.max(0,Math.min(innerHeight,ty)); }
+  function distTo(el){
+    var b=el.getBoundingClientRect();
+    return Math.hypot(tx-Math.max(b.left,Math.min(tx,b.right)), ty-Math.max(b.top,Math.min(ty,b.bottom)));
+  }
+  function draw(){
+    var R=Math.max(1, baseR()*flick*lvl);
+    dark.style.background='radial-gradient(circle at '+tx+'px '+ty+'px, rgba(0,0,0,0) 0, rgba(0,0,0,0) '+(R*0.3)+'px, rgba(0,0,0,0.55) '+(R*0.7)+'px, rgba(0,0,0,0.985) '+R+'px)';
+    if(started && !chase && lvl===1 && distTo(clerk) < R*0.9) chaseStart();
+  }
+  function ramp(to,ms,cb){
+    var from=lvl, t0=Date.now();
+    var id=setInterval(function(){
+      var k=Math.min(1,(Date.now()-t0)/ms);
+      lvl=from+(to-from)*k; draw();
+      if(k>=1){ clearInterval(id); if(cb) cb(); }
+    },40);
+  }
+
+  /* ---------- sound (made in code, starts only after a click) ---------- */
+  var ctx=null, soundOn=false, muted=false;
+  function initAudio(){
+    try{
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      if(ctx.resume) ctx.resume();
+      soundOn=true; muteBtn.style.display='block';
+    }catch(e){ soundOn=false; }
+  }
+  function ok(){ return soundOn && !muted && ctx; }
+  function out(node){
+    if(ctx.createStereoPanner){ var p=ctx.createStereoPanner(); p.pan.value=Math.random()*2-1; node.connect(p); p.connect(ctx.destination); }
+    else node.connect(ctx.destination);
+  }
+  function noise(){
+    var b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate), d=b.getChannelData(0);
+    for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    var s=ctx.createBufferSource(); s.buffer=b; return s;
+  }
+  function step(v){
+    if(!ok()) return;
+    var t=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain(), f=70+Math.random()*50;
+    o.type='sine';
+    o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.4,t+0.16);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.002,v),t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+    o.connect(g); out(g); o.start(t); o.stop(t+0.28);
+  }
+  function exhale(){
+    if(!ok()) return;
+    var t=ctx.currentTime, s=noise(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    f.type='lowpass'; f.frequency.setValueAtTime(500,t); f.frequency.linearRampToValueAtTime(180,t+1.4);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.3,t+0.25); g.gain.linearRampToValueAtTime(0.0001,t+1.5);
+    s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t+1.6);
+    step(0.5);
+  }
+  function creak(){
+    if(!ok()) return;
+    var t=ctx.currentTime, o=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    var d=0.6+Math.random()*1.2, a=90+Math.random()*80;
+    o.type='sawtooth';
+    o.frequency.setValueAtTime(a,t); o.frequency.linearRampToValueAtTime(a*(0.6+Math.random()*0.9),t+d);
+    f.type='bandpass'; f.frequency.value=400+Math.random()*500; f.Q.value=8;
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.05,t+d*0.3); g.gain.linearRampToValueAtTime(0.0001,t+d);
+    o.connect(f); f.connect(g); out(g); o.start(t); o.stop(t+d+0.05);
+  }
+  muteBtn.addEventListener('click',function(){
+    muted=!muted;
+    muteBtn.textContent=muted?'Unmute sound':'Mute sound';
+    muteBtn.setAttribute('aria-pressed',String(muted));
+  });
+  function pulse(v){
+    if(RM) return;
+    pulseEl.style.boxShadow='inset 0 0 130px 40px rgba(120,0,0,'+Math.min(0.45,0.1+v*0.8)+')';
+    setTimeout(function(){ pulseEl.style.boxShadow='inset 0 0 130px 40px rgba(120,0,0,0)'; },160);
+  }
+
+  /* footsteps: never a steady beat */
+  function walk(){
+    clearTimeout(stepT);
+    if(!stepOn && !lobbyOn) return;
+    stepN++;
+    var v;
+    if(lobbyOn){
+      if(!run && Math.random()<0.12) run=7;
+      if(run){ v=0.02+0.2*Math.sin(Math.PI*(8-run)/8); run--; }
+      else v=0.015+Math.random()*0.04;
+    } else {
+      v=Math.min(0.5,0.04+stepN*0.022)*(0.6+Math.random()*0.8);
+      pulse(v);
+    }
+    step(v);
+    if(Math.random()<0.2) setTimeout(function(){ step(v*0.7); },110+Math.random()*60);
+    var gap=320+Math.random()*1500;
+    if(Math.random()<0.12) gap+=2500;
+    stepT=setTimeout(walk,gap);
+  }
+  function creakLoop(){
+    clearTimeout(creakT);
+    if((stepOn||lobbyOn) && Math.random()<0.7) creak();
+    creakT=setTimeout(creakLoop,2500+Math.random()*6000);
+  }
+
+  /* ---------- the sequence ---------- */
+  function chaseStart(){
+    if(chase) return;
+    chase=true;
+    say('Someone is standing there.');
+    setTimeout(function(){
+      clerk.style.visibility='hidden';
+      stepOn=true; walk(); creakLoop();
+      say('He is gone. Find the key. Get to the door.');
+      setTimeout(trap,10000);
+    },3000);
+  }
+  function trap(){
+    if(scared) return;
+    stepOn=false; clearTimeout(stepT);
+    say('');
+    setTimeout(function(){ armed=true; },500);
+    backT=setTimeout(function(){ if(!scared) scare(false); },4500);
+  }
+  function moved(){ if(armed && !scared && !lobbyOn) scare(false); }
+
+  function scare(fromDoor){
+    if(scared) return;
+    scared=true; busy=true; armed=false; stepOn=false;
+    clearTimeout(stepT); clearTimeout(backT);
+    face.style.width=(baseR()*2.4)+'px';
+    face.style.left=tx+'px'; face.style.top=ty+'px';
+    face.style.opacity=1;
+    say(''); exhale(); pulse(0.5);
+    setTimeout(function(){
+      face.style.opacity=0;
+      blackout(function(){
+        busy=false;
+        if(fromDoor){ openDoor(); return; }
+        stepN=3; stepOn=true; walk();
+        say(hasKey?'Hurry. Get to the door.':'Hurry. Find the key. Get to the door.');
+      });
+    },1300);
+  }
+  function blackout(done){
+    if(RM){
+      ramp(0,500,function(){ setTimeout(function(){ ramp(1,800,done); },1000); });
+      return;
+    }
+    var end=Date.now()+2000;
+    (function f(){
+      if(Date.now()>=end){ lvl=1; draw(); done(); return; }
+      lvl=Math.random()<0.2?1:0; draw();
+      setTimeout(f,180+Math.random()*240);
+    })();
+  }
+
+  /* ---------- torch controls ---------- */
+  addEventListener('pointerdown',function(e){ lx=e.clientX; ly=e.clientY; });
+  addEventListener('pointermove',function(e){
+    if(!started || lobbyOn) return;
+    if(e.pointerType==='mouse'){ tx=e.clientX; ty=e.clientY; }
+    else { tx+=e.clientX-lx; ty+=e.clientY-ly; }
+    lx=e.clientX; ly=e.clientY;
+    clamp(); draw(); moved();
+  });
+  addEventListener('keydown',function(e){
+    if(!started || lobbyOn) return;
+    var s=28, k=e.key;
+    if(k==='ArrowLeft') tx-=s; else if(k==='ArrowRight') tx+=s;
+    else if(k==='ArrowUp') ty-=s; else if(k==='ArrowDown') ty+=s;
+    else return;
+    e.preventDefault(); clamp(); draw(); moved();
+  });
+
+  /* ---------- key and door ---------- */
+  key.addEventListener('click',function(e){
+    if(hasKey || busy) return;
+    if(e.detail && distTo(key) > baseR()*1.05) return;
+    hasKey=true; key.style.display='none';
+    chaseStart();
+    say('You have the key. Get to the door.');
+  });
+  door.addEventListener('click',function(e){
+    if(unlocked || busy) return;
+    if(e.detail && distTo(door) > baseR()*1.15) return;
+    if(!hasKey){ say('Locked.'); return; }
+    if(!scared){ scare(true); return; }
+    openDoor();
+  });
+  function openDoor(){
+    if(unlocked) return;
+    unlocked=true; stepOn=false;
+    say('The lock turns.');
+    setTimeout(showLobby,1200);
+  }
+
+  /* ---------- the guest register ---------- */
+  function showLobby(){
+    var prev=[];
+    try{ prev=JSON.parse(localStorage.getItem('nk_v')||'[]'); }catch(e){ prev=[]; }
+    if(!Array.isArray(prev)) prev=[];
+    var now=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    var ul=$('lines');
+    function add(t){ var li=document.createElement('li'); li.textContent=t; ul.appendChild(li); }
+    prev.slice(-3).forEach(function(e){ if(e&&e.u) add(String(e.u).slice(0,60)+'  ·  '+String(e.t||'')); });
+    add(addr+'  ·  '+now+'  ·  Room 404');
+    if(prev.length===1) $('note').textContent='Back so soon.';
+    if(prev.length>=2) $('note').textContent='You do not remember writing the lines above.';
+    try{ prev.push({u:addr,t:now}); localStorage.setItem('nk_v',JSON.stringify(prev.slice(-5))); }catch(e){}
+    var seg=location.pathname.split('/').filter(Boolean);
+    if(seg.length>1){
+      var p='/'+seg.slice(0,-1).join('/');
+      var up=$('up'); up.href=p; up.textContent='Try one level up'; up.style.display='inline-block';
+    }
+    $('scene').style.display='none'; dark.style.display='none'; pulseEl.style.display='none'; cap.style.display='none';
+    $('lobby').style.display='block';
+    lobbyOn=true; walk(); creakLoop();
+    $('checkout').focus();
+  }
+  $('again').addEventListener('click',function(){ location.reload(); });
+
+  /* ---------- enter ---------- */
+  function enter(withSound){
+    if(withSound) initAudio();
+    big=$('big').checked;
+    $('start').style.display='none';
+    started=true;
+    var b=door.getBoundingClientRect();
+    tx=b.left+b.width/2; ty=b.top+b.height*0.22;
+    clamp(); draw();
+    say('It is dark. The door is locked. Find a way to open it.');
+    if(!RM) setInterval(function(){ flick=0.94+Math.random()*0.1; draw(); },110);
+  }
+  $('goSound').addEventListener('click',function(){ enter(true); });
+  $('goSilent').addEventListener('click',function(){ enter(false); });
+  draw();
+})();
+</script>
 </body>
 </html>
