@@ -62,8 +62,9 @@ button{font-family:inherit}
 #reg h2{margin:0 0 6px;font-size:22px}
 #reg ul{margin:8px 0;padding-left:20px;word-break:break-all}
 #reg .note{font-style:italic}
+#reg .btn{background:#1b1208;color:#f1e6d6;border:1px solid #1b1208;margin-top:10px}
 #clerk img{-webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 40%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 42%,#000 40%,transparent 70%)}
-@media (max-width:600px){#clerk{height:42vh}}  
+@media (max-width:600px){#clerk{height:42vh}}
 @media (prefers-reduced-motion:reduce){#pulse{transition:none}#face{transition:opacity .6s}}
 </style>
 </head>
@@ -133,7 +134,7 @@ button{font-family:inherit}
     <ul id="lines"></ul>
     <p class="note" id="note"></p>
     <p>Checkout: not recorded.</p>
-    <button id="close" class="btn alt" type="button">Close the book</button>
+    <button id="close" class="btn" type="button">Close the book</button>
   </div>
 </div>
 
@@ -150,7 +151,7 @@ button{font-family:inherit}
 
   var started=false, big=false, tx=0, ty=0, lx=0, ly=0, flick=1, lvl=1;
   var hasKey=false, chase=false, armed=false, scared=false, busy=false, unlocked=false, lobbyOn=false;
-  var stepOn=false, stepN=0, run=0, stepT=null, creakT=null, backT=null;
+  var stepOn=false, stepT=null, creakT=null, backT=null;
 
   function say(t){ cap.textContent = t; }
   function baseR(){ return Math.max(100, Math.min(220, Math.min(innerWidth, innerHeight)*0.24)) * (big?1.5:1); }
@@ -162,7 +163,6 @@ button{font-family:inherit}
   function draw(){
     var R=Math.max(1, baseR()*flick*lvl);
     dark.style.background='radial-gradient(circle at '+tx+'px '+ty+'px, rgba(0,0,0,0) 0, rgba(0,0,0,0) '+(R*0.3)+'px, rgba(0,0,0,0.55) '+(R*0.7)+'px, rgba(0,0,0,0.985) '+R+'px)';
-    if(started && !chase && lvl===1 && distTo(clerk) < R*0.9) chaseStart();
     if(lobbyOn) look();
   }
   function ramp(to,ms,cb){
@@ -175,69 +175,93 @@ button{font-family:inherit}
   }
 
   /* ---------- sound (made in code, starts only after a click) ---------- */
-  var ctx=null, soundOn=false, muted=false;
+  var VOL=1.4;   /* too quiet? raise this number. too loud? lower it. */
+  var ctx=null, soundOn=false, muted=false, hush=false, master=null, NB=null, verb=null;
   function initAudio(){
     try{
       ctx=new (window.AudioContext||window.webkitAudioContext)();
       if(ctx.resume) ctx.resume();
+      var comp=ctx.createDynamicsCompressor();
+      comp.threshold.value=-18; comp.ratio.value=5;
+      master=ctx.createGain(); master.gain.value=VOL;
+      master.connect(comp); comp.connect(ctx.destination);
+      var n=ctx.sampleRate*2;
+      NB=ctx.createBuffer(1,n,ctx.sampleRate);
+      var d=NB.getChannelData(0);
+      for(var i=0;i<n;i++) d[i]=Math.random()*2-1;
+      var rn=Math.floor(ctx.sampleRate*2.2), rb=ctx.createBuffer(2,rn,ctx.sampleRate);
+      for(var c=0;c<2;c++){ var rd=rb.getChannelData(c); for(var j=0;j<rn;j++) rd[j]=(Math.random()*2-1)*Math.pow(1-j/rn,2.6); }
+      verb=ctx.createConvolver(); verb.buffer=rb;
+      var vg=ctx.createGain(); vg.gain.value=0.9; verb.connect(vg); vg.connect(master);
       soundOn=true; muteBtn.style.display='block';
     }catch(e){ soundOn=false; }
   }
-  var hush=false;
-  function ok(){ return soundOn && !muted && ctx && !hush; }
-  function out(node){
-    if(ctx.createStereoPanner){ var p=ctx.createStereoPanner(); p.pan.value=Math.random()*2-1; node.connect(p); p.connect(ctx.destination); }
-    else node.connect(ctx.destination);
+  function ok(){
+    if(ctx && ctx.state==='suspended') ctx.resume();
+    return soundOn && !muted && ctx && !hush;
   }
-  function noise(){
-    var b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate), d=b.getChannelData(0);
-    for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
-    var s=ctx.createBufferSource(); s.buffer=b; return s;
+  function nz(t,dur){
+    var s=ctx.createBufferSource(); s.buffer=NB;
+    s.start(t,Math.random()*Math.max(0,1.9-dur)); s.stop(t+dur); return s;
   }
-  var verb=null;
-function room(){
-  if(verb) return verb;
-  var n=ctx.sampleRate*1.8, b=ctx.createBuffer(2,n,ctx.sampleRate);
-  for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);}
-  verb=ctx.createConvolver(); verb.buffer=b;
-  var g=ctx.createGain(); g.gain.value=0.5; verb.connect(g); g.connect(ctx.destination);
-  return verb;
-}
-function step(v){
-  if(!ok()) return;
-  var t=ctx.currentTime, bus=ctx.createGain();
-  if(ctx.createStereoPanner){var p=ctx.createStereoPanner(); p.pan.value=Math.random()*2-1; bus.connect(p); p.connect(ctx.destination); p.connect(room());}
-  else{bus.connect(ctx.destination); bus.connect(room());}
-  var s1=noise(), f1=ctx.createBiquadFilter(), g1=ctx.createGain();
-  f1.type='bandpass'; f1.frequency.value=900+Math.random()*900; f1.Q.value=0.9;
-  g1.gain.setValueAtTime(0.0001,t);
-  g1.gain.exponentialRampToValueAtTime(Math.max(0.003,v*0.9),t+0.004);
-  g1.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
-  s1.connect(f1); f1.connect(g1); g1.connect(bus); s1.start(t); s1.stop(t+0.06);
-  var t2=t+0.09+Math.random()*0.03, s2=noise(), f2=ctx.createBiquadFilter(), g2=ctx.createGain();
-  f2.type='lowpass'; f2.frequency.value=160+Math.random()*120;
-  g2.gain.setValueAtTime(0.0001,t2);
-  g2.gain.exponentialRampToValueAtTime(Math.max(0.003,v*1.2),t2+0.012);
-  g2.gain.exponentialRampToValueAtTime(0.0001,t2+0.2);
-  s2.connect(f2); f2.connect(g2); g2.connect(bus); s2.start(t2); s2.stop(t2+0.22);
-}
+  function out(node,pan,wet){
+    var w;
+    if(ctx.createStereoPanner){
+      var p=ctx.createStereoPanner(); p.pan.value=pan;
+      node.connect(p); p.connect(master);
+      if(wet){ w=ctx.createGain(); w.gain.value=wet; p.connect(w); w.connect(verb); }
+    } else {
+      node.connect(master);
+      if(wet){ w=ctx.createGain(); w.gain.value=wet; node.connect(w); w.connect(verb); }
+    }
+  }
+  /* one footstep: heel click + body thud + toe slap. near = 0 (far) to 1 (right next to you) */
+  function step(near,pan,foot){
+    if(!ok()) return;
+    var t=ctx.currentTime, bus=ctx.createGain(), lp=ctx.createBiquadFilter();
+    lp.type='lowpass'; lp.frequency.value=500+near*near*9000;
+    bus.gain.value=0.2+near*1.4;
+    bus.connect(lp);
+    out(lp,pan,Math.max(0.12,0.95-near*0.8));
+    var s1=nz(t,0.08), f1=ctx.createBiquadFilter(), g1=ctx.createGain();
+    f1.type='bandpass'; f1.frequency.value=(foot?1500:1900)+Math.random()*700; f1.Q.value=1.1;
+    g1.gain.setValueAtTime(0.0001,t);
+    g1.gain.exponentialRampToValueAtTime(1.6,t+0.002);
+    g1.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    s1.connect(f1); f1.connect(g1); g1.connect(bus);
+    var t2=t+0.012, s2=nz(t2,0.3), f2=ctx.createBiquadFilter(), g2=ctx.createGain();
+    f2.type='lowpass'; f2.frequency.value=180+Math.random()*120;
+    g2.gain.setValueAtTime(0.0001,t2);
+    g2.gain.exponentialRampToValueAtTime(9,t2+0.012);
+    g2.gain.exponentialRampToValueAtTime(0.0001,t2+0.2);
+    s2.connect(f2); f2.connect(g2); g2.connect(bus);
+    var t3=t+0.1+Math.random()*0.04, s3=nz(t3,0.15), f3=ctx.createBiquadFilter(), g3=ctx.createGain();
+    f3.type='bandpass'; f3.frequency.value=700+Math.random()*500; f3.Q.value=0.8;
+    g3.gain.setValueAtTime(0.0001,t3);
+    g3.gain.exponentialRampToValueAtTime(0.7,t3+0.004);
+    g3.gain.exponentialRampToValueAtTime(0.0001,t3+0.07);
+    s3.connect(f3); f3.connect(g3); g3.connect(bus);
+  }
   function exhale(){
     if(!ok()) return;
-    var t=ctx.currentTime, s=noise(), f=ctx.createBiquadFilter(), g=ctx.createGain();
-    f.type='lowpass'; f.frequency.setValueAtTime(500,t); f.frequency.linearRampToValueAtTime(180,t+1.4);
-    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.3,t+0.25); g.gain.linearRampToValueAtTime(0.0001,t+1.5);
-    s.connect(f); f.connect(g); g.connect(ctx.destination); s.start(t); s.stop(t+1.6);
-    step(0.5);
+    var t=ctx.currentTime, s=nz(t,1.6), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    f.type='lowpass'; f.frequency.setValueAtTime(600,t); f.frequency.linearRampToValueAtTime(160,t+1.4);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(3.2,t+0.3); g.gain.linearRampToValueAtTime(0.0001,t+1.5);
+    s.connect(f); f.connect(g); g.connect(master);
+    step(1,0,true);
   }
   function creak(){
     if(!ok()) return;
-    var t=ctx.currentTime, o=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
-    var d=0.6+Math.random()*1.2, a=90+Math.random()*80;
-    o.type='sawtooth';
-    o.frequency.setValueAtTime(a,t); o.frequency.linearRampToValueAtTime(a*(0.6+Math.random()*0.9),t+d);
-    f.type='bandpass'; f.frequency.value=400+Math.random()*500; f.Q.value=8;
-    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.05,t+d*0.3); g.gain.linearRampToValueAtTime(0.0001,t+d);
-    o.connect(f); f.connect(g); out(g); o.start(t); o.stop(t+d+0.05);
+    var t=ctx.currentTime, d=0.7+Math.random()*1.4, a=80+Math.random()*90, g=ctx.createGain(), f=ctx.createBiquadFilter();
+    f.type='bandpass'; f.frequency.value=350+Math.random()*500; f.Q.value=6;
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.35,t+d*0.35); g.gain.linearRampToValueAtTime(0.0001,t+d);
+    for(var k=0;k<2;k++){
+      var o=ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.setValueAtTime(a*(1+k*0.013),t);
+      o.frequency.linearRampToValueAtTime(a*(0.55+Math.random()*1.1)*(1+k*0.013),t+d);
+      o.connect(f); o.start(t); o.stop(t+d+0.05);
+    }
+    f.connect(g); out(g,Math.random()*1.6-0.8,0.6);
   }
   muteBtn.addEventListener('click',function(){
     muted=!muted;
@@ -250,24 +274,29 @@ function step(v){
     setTimeout(function(){ pulseEl.style.boxShadow='inset 0 0 130px 40px rgba(120,0,0,0)'; },160);
   }
 
-  /* footsteps: never a steady beat */
+  /* footsteps come in walks: they come closer, or pass by and fade away. never a steady beat. */
+  var burst=null, chaseLvl=0;
+  function newBurst(){
+    var n=6+Math.floor(Math.random()*7);
+    burst={n:n,i:0,mode:lobbyOn?1:0,base:0.05+Math.random()*0.1,foot:Math.random()<0.5,
+           p0:Math.random()*1.8-0.9,p1:Math.random()*1.8-0.9};
+    if(lobbyOn) burst.peak=0.35+Math.random()*0.65;
+    else { chaseLvl++; burst.peak=Math.min(1,0.2+chaseLvl*0.13); }
+  }
   function walk(){
     clearTimeout(stepT);
     if(!stepOn && !lobbyOn) return;
-    stepN++;
-    var v;
-    if(lobbyOn){
-      if(!run && Math.random()<0.12) run=7;
-      if(run){ v=0.02+0.2*Math.sin(Math.PI*(8-run)/8); run--; }
-      else v=0.015+Math.random()*0.04;
-    } else {
-      v=Math.min(0.5,0.04+stepN*0.022)*(0.6+Math.random()*0.8);
-      pulse(v);
-    }
-    step(v);
-    if(Math.random()<0.2) setTimeout(function(){ step(v*0.7); },110+Math.random()*60);
-    var gap=320+Math.random()*1500;
-    if(Math.random()<0.12) gap+=2500;
+    if(!burst || burst.i>=burst.n) newBurst();
+    var b=burst, k=b.n>1?b.i/(b.n-1):0;
+    var near=b.mode ? b.base+(b.peak-b.base)*Math.sin(Math.PI*k) : b.base+(b.peak-b.base)*k;
+    near=Math.min(1,near*(0.8+Math.random()*0.4));
+    var pan=Math.max(-1,Math.min(1,b.p0+(b.p1-b.p0)*k+(b.foot?0.07:-0.07)));
+    step(near,pan,b.foot);
+    if(!lobbyOn) pulse(near*0.5);
+    b.foot=!b.foot; b.i++;
+    var gap;
+    if(b.i>=b.n) gap=lobbyOn?(3500+Math.random()*7000):(900+Math.random()*1800);
+    else { gap=430+Math.random()*340; if(Math.random()<0.08) gap+=700+Math.random()*900; }
     stepT=setTimeout(walk,gap);
   }
   function creakLoop(){
@@ -277,16 +306,24 @@ function step(v){
   }
 
   /* ---------- the sequence ---------- */
+  var lit=0, vanished=false;
   function chaseStart(){
     if(chase) return;
-    chase=true;
-    say('Someone is standing there.');
-    setTimeout(function(){
-      clerk.style.visibility='hidden';
-      stepOn=true; walk(); creakLoop();
-      say('He is gone. Find the key. Get to the door.');
-      setTimeout(trap,10000);
-    },3000);
+    chase=true; stepOn=true; walk(); creakLoop();
+    setTimeout(trap,10000);
+  }
+  /* he only vanishes while your torch is on him, so you always see it */
+  function watch(){
+    if(!started||vanished||busy||scared||lvl<1) return;
+    if(distTo(clerk)<baseR()*flick*0.9){
+      lit+=100;
+      if(lit>=2500){
+        vanished=true;
+        clerk.style.visibility='hidden';
+        say('He is gone. Find the key. Get to the door.');
+        chaseStart();
+      }
+    }
   }
   function trap(){
     if(scared) return;
@@ -307,10 +344,11 @@ function step(v){
     say(''); exhale(); pulse(0.5);
     setTimeout(function(){
       face.style.opacity=0;
+      clerk.style.visibility='hidden'; vanished=true;
       blackout(function(){
         busy=false;
         if(fromDoor){ openDoor(); return; }
-        stepN=3; stepOn=true; walk();
+        stepOn=true; walk();
         say(hasKey?'Hurry. Get to the door.':'Hurry. Find the key. Get to the door.');
       });
     },1300);
@@ -385,9 +423,9 @@ function step(v){
       var o=ctx.createOscillator(), g=ctx.createGain();
       o.type='sine'; o.frequency.value=f;
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(0.08/(i+1),t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.3/(i+1),t+0.01);
       g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
-      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+1.7);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+1.7);
     });
   }
   function showLobby(){
@@ -409,7 +447,7 @@ function step(v){
     $('scene').style.display='none'; cap.style.display='none';
     $('lobby').style.display='block'; $('exitbar').style.display='block'; $('exit').style.display='block';
     say=function(t){ $('say2').textContent=t; };
-    lobbyOn=true; lvl=1; tx=innerWidth/2; ty=innerHeight*0.5; clamp(); draw();
+    lobbyOn=true; burst=null; lvl=1; tx=innerWidth/2; ty=innerHeight*0.5; clamp(); draw();
     say('A front desk. The book is open. Nobody is here.');
     walk(); creakLoop();
   }
@@ -446,6 +484,7 @@ function step(v){
     clamp(); draw();
     say('It is dark. The door is locked. Find a way to open it.');
     if(!RM) setInterval(function(){ flick=0.94+Math.random()*0.1; draw(); },110);
+    setInterval(watch,100);
   }
   $('goSound').addEventListener('click',function(){ enter(true); });
   $('goSilent').addEventListener('click',function(){ enter(false); });
