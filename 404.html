@@ -32,13 +32,36 @@ button{font-family:inherit}
 .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .screen button,.btn{background:#f1e6d6;color:#12090c;border:0;padding:12px 20px;font-size:17px;border-radius:3px;cursor:pointer;text-decoration:none;display:inline-block}
 .screen button.alt,.btn.alt{background:none;color:#f1e6d6;border:1px solid #f1e6d6}
-#lobby{display:none;position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 0%,#241418,#060405 75%);overflow:auto;padding:70px 16px 28px;touch-action:pan-y}
+#lobby{display:none;position:fixed;inset:0;z-index:10;background:linear-gradient(#1b1315 0,#120c0e 66%,#0a0607 66%,#050304 100%)}
+.hs{position:absolute;padding:0;cursor:pointer;font-family:inherit;border:0}
+#clock{left:10%;top:16%;width:clamp(48px,10vw,72px);aspect-ratio:1;border-radius:50%;background:#cfc5ae;border:4px solid #3a2a1c}
+#clock i{position:absolute;left:50%;bottom:50%;width:2px;background:#1b1208;transform-origin:50% 100%}
+#clock .h{height:24%;transform:rotate(122deg)}
+#clock .m{height:34%;transform:rotate(24deg)}
+#port{left:50%;top:13%;transform:translateX(-50%);width:clamp(70px,14vw,110px);aspect-ratio:4/5;background:#241a14;border:5px solid #4a3623}
+#port b{position:absolute;top:34%;width:22%;aspect-ratio:1;border-radius:50%;background:#d8d3c4}
+#port b:nth-child(1){left:20%}
+#port b:nth-child(2){right:20%}
+#port b i{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;margin:-23%;border-radius:50%;background:#050404}
+#mail{left:8%;top:38%;width:clamp(78px,16vw,110px);aspect-ratio:3/2;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#3a2a1c;padding:3px}
+#mail span{background:#0c0708}
+#mail span.on{background:#cfc5ae}
+#rack{right:9%;top:38%;width:clamp(70px,14vw,96px);height:clamp(40px,8vw,56px);background:#3a2a1c;display:flex;justify-content:space-around;align-items:flex-end;padding-bottom:6px}
+#rack u{width:6px;height:18px;background:#c9a24a;border-radius:0 0 3px 3px}
+#rack u.e{opacity:.25}
+#desk{position:absolute;left:50%;bottom:calc(120px + 4vh);transform:translateX(-50%);width:min(82vw,430px);height:19vh;min-height:90px;background:#2c1b12;border-top:6px solid #4a3220}
+#book{left:12%;top:-26px;width:34%;height:30px;background:#e8dcc0;border-bottom:4px solid #7a1f1f}
+#bell{right:14%;top:-22px;width:34px;height:24px;border-radius:17px 17px 3px 3px;background:#c9a24a}
+#exit{display:none;position:fixed;right:12px;top:56px;z-index:35;color:#9dff7a;border:1px solid #9dff7a;padding:4px 10px;text-decoration:none;font-size:14px;background:rgba(0,20,0,.6);box-shadow:0 0 14px rgba(157,255,122,.45)}
+#exitbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:41;background:rgba(0,0,0,.85);padding:8px 12px;text-align:center}
+#exitbar p{margin:0 0 6px;font-size:15px}
+#exitbar #say2{min-height:22px;font-style:italic}
+#exitbar .btn{padding:8px 14px;font-size:15px}
+#regpanel{display:none;position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.85);overflow:auto;padding:70px 16px 20px}
 #reg{max-width:34em;margin:0 auto;background:#e8dcc0;color:#1b1208;padding:22px;border-radius:3px;font-family:"Segoe Print","Bradley Hand","Noteworthy",cursive,Georgia;line-height:1.7;font-size:18px}
 #reg h2{margin:0 0 6px;font-size:22px}
 #reg ul{margin:8px 0;padding-left:20px;word-break:break-all}
 #reg .note{font-style:italic}
-#lobby .plain{max-width:34em;margin:16px auto 0;font-size:18px;line-height:1.5;text-align:center;font-family:Georgia,serif}
-#lobby .row{margin-top:16px}
 #clerk img{-webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 40%,transparent 70%);mask-image:radial-gradient(ellipse at 50% 42%,#000 40%,transparent 70%)}
 @media (max-width:600px){#clerk{height:42vh}}  
 @media (prefers-reduced-motion:reduce){#pulse{transition:none}#face{transition:opacity .6s}}
@@ -85,17 +108,32 @@ button{font-family:inherit}
 </div>
 
 <div id="lobby">
+  <button id="clock" class="hs" type="button" aria-label="Wall clock"><i class="h"></i><i class="m"></i></button>
+  <button id="port" class="hs" type="button" aria-label="Portrait"><b><i></i></b><b><i></i></b></button>
+  <button id="mail" class="hs" type="button" aria-label="Pigeonholes"><span></span><span></span><span class="on"></span><span></span><span></span><span></span></button>
+  <button id="rack" class="hs" type="button" aria-label="Key rack"><u></u><u></u><u class="e"></u></button>
+  <div id="desk">
+    <button id="book" class="hs" type="button" aria-label="Open the guest register"></button>
+    <button id="bell" class="hs" type="button" aria-label="Desk bell"></button>
+  </div>
+</div>
+<a id="exit" href="/">EXIT · Home</a>
+<div id="exitbar">
+  <p>This page does not exist on this site. The way out is below.</p>
+  <p id="say2"></p>
+  <div class="row">
+    <a id="checkout" class="btn" href="/">Check out (go home)</a>
+    <a id="up" class="btn alt" href="/" style="display:none"></a>
+    <button id="again" class="btn alt" type="button">Walk in again</button>
+  </div>
+</div>
+<div id="regpanel">
   <div id="reg">
     <h2>Guest register</h2>
     <ul id="lines"></ul>
     <p class="note" id="note"></p>
     <p>Checkout: not recorded.</p>
-  </div>
-  <p class="plain">This page does not exist on this site. The way out is below.</p>
-  <div class="row">
-    <a id="checkout" class="btn" href="/">Check out (go home)</a>
-    <a id="up" class="btn alt" href="/" style="display:none"></a>
-    <button id="again" class="btn alt" type="button">Walk in again</button>
+    <button id="close" class="btn alt" type="button">Close the book</button>
   </div>
 </div>
 
@@ -125,6 +163,7 @@ button{font-family:inherit}
     var R=Math.max(1, baseR()*flick*lvl);
     dark.style.background='radial-gradient(circle at '+tx+'px '+ty+'px, rgba(0,0,0,0) 0, rgba(0,0,0,0) '+(R*0.3)+'px, rgba(0,0,0,0.55) '+(R*0.7)+'px, rgba(0,0,0,0.985) '+R+'px)';
     if(started && !chase && lvl===1 && distTo(clerk) < R*0.9) chaseStart();
+    if(lobbyOn) look();
   }
   function ramp(to,ms,cb){
     var from=lvl, t0=Date.now();
@@ -144,7 +183,8 @@ button{font-family:inherit}
       soundOn=true; muteBtn.style.display='block';
     }catch(e){ soundOn=false; }
   }
-  function ok(){ return soundOn && !muted && ctx; }
+  var hush=false;
+  function ok(){ return soundOn && !muted && ctx && !hush; }
   function out(node){
     if(ctx.createStereoPanner){ var p=ctx.createStereoPanner(); p.pan.value=Math.random()*2-1; node.connect(p); p.connect(ctx.destination); }
     else node.connect(ctx.destination);
@@ -291,14 +331,14 @@ function step(v){
   /* ---------- torch controls ---------- */
   addEventListener('pointerdown',function(e){ lx=e.clientX; ly=e.clientY; });
   addEventListener('pointermove',function(e){
-    if(!started || lobbyOn) return;
+    if(!started) return;
     if(e.pointerType==='mouse'){ tx=e.clientX; ty=e.clientY; }
     else { tx+=e.clientX-lx; ty+=e.clientY-ly; }
     lx=e.clientX; ly=e.clientY;
     clamp(); draw(); moved();
   });
   addEventListener('keydown',function(e){
-    if(!started || lobbyOn) return;
+    if(!started) return;
     var s=28, k=e.key;
     if(k==='ArrowLeft') tx-=s; else if(k==='ArrowRight') tx+=s;
     else if(k==='ArrowUp') ty-=s; else if(k==='ArrowDown') ty+=s;
@@ -328,7 +368,28 @@ function step(v){
     setTimeout(showLobby,1200);
   }
 
-  /* ---------- the guest register ---------- */
+  /* ---------- the lobby ---------- */
+  var rings=0, clocks=0;
+  function look(){
+    var ps=document.querySelectorAll('#port b');
+    for(var i=0;i<ps.length;i++){
+      var r=ps[i].getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+      var a=Math.atan2(ty-cy,tx-cx), d=Math.min(r.width*0.18,Math.hypot(tx-cx,ty-cy)/20);
+      ps[i].firstChild.style.transform='translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)';
+    }
+  }
+  function ding(){
+    if(!ok()) return;
+    var t=ctx.currentTime;
+    [660,1320,1980].forEach(function(f,i){
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.08/(i+1),t+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+1.7);
+    });
+  }
   function showLobby(){
     var prev=[];
     try{ prev=JSON.parse(localStorage.getItem('nk_v')||'[]'); }catch(e){ prev=[]; }
@@ -343,14 +404,35 @@ function step(v){
     try{ prev.push({u:addr,t:now}); localStorage.setItem('nk_v',JSON.stringify(prev.slice(-5))); }catch(e){}
     var seg=location.pathname.split('/').filter(Boolean);
     if(seg.length>1){
-      var p='/'+seg.slice(0,-1).join('/');
-      var up=$('up'); up.href=p; up.textContent='Try one level up'; up.style.display='inline-block';
+      var up=$('up'); up.href='/'+seg.slice(0,-1).join('/'); up.textContent='Try one level up'; up.style.display='inline-block';
     }
-    $('scene').style.display='none'; dark.style.display='none'; pulseEl.style.display='none'; cap.style.display='none';
-    $('lobby').style.display='block';
-    lobbyOn=true; walk(); creakLoop();
-    $('checkout').focus();
+    $('scene').style.display='none'; cap.style.display='none';
+    $('lobby').style.display='block'; $('exitbar').style.display='block'; $('exit').style.display='block';
+    say=function(t){ $('say2').textContent=t; };
+    lobbyOn=true; lvl=1; tx=innerWidth/2; ty=innerHeight*0.5; clamp(); draw();
+    say('A front desk. The book is open. Nobody is here.');
+    walk(); creakLoop();
   }
+  $('book').addEventListener('click',function(){ $('regpanel').style.display='block'; $('close').focus(); });
+  $('close').addEventListener('click',function(){ $('regpanel').style.display='none'; say('You close the book. It was warm.'); });
+  $('bell').addEventListener('click',function(){
+    ding(); rings++;
+    if(rings===3){
+      say('Someone heard that.'); hush=true;
+      setTimeout(function(){ hush=false; say('The steps start again. Nearer.'); },4000);
+    } else say(rings<3?'Ding.':'Nobody comes.');
+  });
+  $('clock').addEventListener('click',function(){
+    clocks++;
+    if(clocks<4) say('Stopped at 4:04. It is still ticking.');
+    else if(clocks===4){
+      say('A card behind it: "Do not trust the register."');
+      var li=document.createElement('li'); li.textContent='Night Clerk  ·  04:04  ·  still here'; $('lines').appendChild(li);
+    } else say('Nothing else is behind it.');
+  });
+  $('port').addEventListener('click',function(){ say('The eyes are not painted.'); });
+  $('mail').addEventListener('click',function(){ say('A note in one box: "Not in. Never was." It is addressed to '+addr); });
+  $('rack').addEventListener('click',function(){ say('Three hooks. Room 404 has no key. You are carrying it.'); });
   $('again').addEventListener('click',function(){ location.reload(); });
 
   /* ---------- enter ---------- */
