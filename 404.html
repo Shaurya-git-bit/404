@@ -154,16 +154,33 @@ button{font-family:inherit}
     for(var i=0;i<d.length;i++) d[i]=Math.random()*2-1;
     var s=ctx.createBufferSource(); s.buffer=b; return s;
   }
-  function step(v){
-    if(!ok()) return;
-    var t=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain(), f=70+Math.random()*50;
-    o.type='sine';
-    o.frequency.setValueAtTime(f,t); o.frequency.exponentialRampToValueAtTime(f*0.4,t+0.16);
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.002,v),t+0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
-    o.connect(g); out(g); o.start(t); o.stop(t+0.28);
-  }
+  var verb=null;
+function room(){
+  if(verb) return verb;
+  var n=ctx.sampleRate*1.8, b=ctx.createBuffer(2,n,ctx.sampleRate);
+  for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);}
+  verb=ctx.createConvolver(); verb.buffer=b;
+  var g=ctx.createGain(); g.gain.value=0.5; verb.connect(g); g.connect(ctx.destination);
+  return verb;
+}
+function step(v){
+  if(!ok()) return;
+  var t=ctx.currentTime, bus=ctx.createGain();
+  if(ctx.createStereoPanner){var p=ctx.createStereoPanner(); p.pan.value=Math.random()*2-1; bus.connect(p); p.connect(ctx.destination); p.connect(room());}
+  else{bus.connect(ctx.destination); bus.connect(room());}
+  var s1=noise(), f1=ctx.createBiquadFilter(), g1=ctx.createGain();
+  f1.type='bandpass'; f1.frequency.value=900+Math.random()*900; f1.Q.value=0.9;
+  g1.gain.setValueAtTime(0.0001,t);
+  g1.gain.exponentialRampToValueAtTime(Math.max(0.003,v*0.9),t+0.004);
+  g1.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+  s1.connect(f1); f1.connect(g1); g1.connect(bus); s1.start(t); s1.stop(t+0.06);
+  var t2=t+0.09+Math.random()*0.03, s2=noise(), f2=ctx.createBiquadFilter(), g2=ctx.createGain();
+  f2.type='lowpass'; f2.frequency.value=160+Math.random()*120;
+  g2.gain.setValueAtTime(0.0001,t2);
+  g2.gain.exponentialRampToValueAtTime(Math.max(0.003,v*1.2),t2+0.012);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t2+0.2);
+  s2.connect(f2); f2.connect(g2); g2.connect(bus); s2.start(t2); s2.stop(t2+0.22);
+}
   function exhale(){
     if(!ok()) return;
     var t=ctx.currentTime, s=noise(), f=ctx.createBiquadFilter(), g=ctx.createGain();
